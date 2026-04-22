@@ -1,0 +1,11 @@
+[project]
+name = "assistant-to-the-manager"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "cgrs-pi-rpc",
+    "jsonschema>=4.0",
+]
+
+[tool.uv.sources]
+cgrs-pi-rpc = { workspace = true }

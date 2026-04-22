@@ -1,0 +1,12 @@
+[project]
+name = "karen"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "cgrs-pi-rpc",
+    "jsonschema>=4.0",
+    "psycopg[binary]>=3.1",
+]
+
+[tool.uv.sources]
+cgrs-pi-rpc = { workspace = true }

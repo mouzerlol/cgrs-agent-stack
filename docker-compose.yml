@@ -1,0 +1,33 @@
+# External dependency: cgrs-postgres (Postgres 16)
+# Started by cgrs-api/docker-compose.yml — must be running before starting this stack.
+# N8N and agents connect via host.docker.internal:5432 (database: cgrs_data).
+
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: cgrs-n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    env_file:
+      - agents/n8n/.env
+
+  assistant-to-the-manager:
+    build:
+      context: ..
+      dockerfile: cgrs-agent-stack/agents/assistant-to-the-manager/Dockerfile
+    image: cgrs-assistant-to-the-manager
+    container_name: assistant-to-the-manager
+    env_file:
+      - agents/assistant-to-the-manager/.env
+    restart: unless-stopped
+
+  karen:
+    build:
+      context: ..
+      dockerfile: cgrs-agent-stack/agents/karen/Dockerfile
+    image: cgrs-karen
+    container_name: karen
+    env_file:
+      - agents/karen/.env
+    restart: unless-stopped

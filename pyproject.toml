@@ -1,0 +1,2 @@
+[tool.uv.workspace]
+members = ["shared", "agents/assistant-to-the-manager", "agents/karen"]
