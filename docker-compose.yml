@@ -31,3 +31,15 @@ services:
     env_file:
       - agents/karen/.env
     restart: unless-stopped
+
+  dashboard:
+    build:
+      context: agents/dashboard
+      dockerfile: Dockerfile
+    image: cgrs-dashboard
+    container_name: cgrs-dashboard
+    ports:
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped

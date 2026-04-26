@@ -34,6 +34,6 @@
 ## 6. Verification
 
 - [x] 6.1 Build the container: `docker compose build assistant-to-the-manager` — confirm it succeeds with no errors
-- [ ] 6.2 Run the workflow manually: `docker compose run --rm assistant-to-the-manager uv run python workflow_runner.py` — confirm it exits 0 and logs show the expected steps
-- [ ] 6.3 Check the CGRS board at cgrs.co.nz — confirm that comments have appeared on the expected tickets with the correct tier tone (warm/neutral/firm based on age)
-- [ ] 6.4 Run the workflow a second time immediately — confirm it exits 0 and logs show "no_tasks_to_act_on" or that all tickets were skipped (deduplication working)
+- [x] 6.2 Run the workflow manually: `docker compose run --rm assistant-to-the-manager uv run python workflow_runner.py` — confirm it exits 0 and logs show the expected steps
+- [x] 6.3 Check the CGRS board at cgrs.co.nz — confirm that comments have appeared on the expected tickets with the correct tier tone (warm/neutral/firm based on age)
+- [x] 6.4 Run the workflow a second time immediately — confirm it exits 0 and logs show "no_tasks_to_act_on" or that all tickets were skipped (deduplication working)

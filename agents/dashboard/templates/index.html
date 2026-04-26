@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CGRS Dispatch · Agent Stack Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+  rel="stylesheet"
+/>
+<style>
+  :root {
+    /* CGRS palette */
+    --bone: #F4F1EA;
+    --bone-deep: #ECE7DC;
+    --forest: #1A2218;
+    --forest-light: #2C3E2D;
+    --terracotta: #D95D39;
+    --terracotta-dark: #C74E2E;
+    --sage: #A8B5A0;
+    --sage-light: #E8EDE6;
+    --white: #FFFFFF;
+
+    --success: #5B8E4E;
+    --warning: #D9A23B;
+    --error: #C74E2E;
+
+    /* Type */
+    --serif: 'Fraunces', 'Times New Roman', serif;
+    --sans: 'Manrope', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    /* Spacing */
+    --xs: 0.5rem;   /* 8  */
+    --sm: 1rem;     /* 16 */
+    --md: 1.5rem;   /* 24 */
+    --lg: 2.5rem;   /* 40 */
+    --xl: 4rem;     /* 64 */
+    --xxl: 6rem;    /* 96 */
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bone);
+    color: var(--forest);
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.55;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .wrap {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: var(--lg) var(--lg) var(--xl);
+  }
+
+  /* ── Masthead ───────────────────────────────────────────── */
+  header.masthead {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--lg);
+    align-items: end;
+    padding-bottom: var(--md);
+    border-bottom: 1px solid var(--sage);
+  }
+
+  .masthead .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--forest-light);
+    margin-bottom: var(--md);
+  }
+  .masthead .eyebrow .dot-sep {
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--terracotta);
+  }
+  .masthead .eyebrow .logo {
+    display: inline-flex; align-items: center;
+    gap: 8px;
+    font-family: var(--serif);
+    font-weight: 500;
+    font-style: italic;
+    font-size: 15px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--forest);
+  }
+  .masthead .eyebrow .logo::before {
+    content: "";
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--terracotta);
+  }
+
+  .masthead h1 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    color: var(--forest);
+  }
+  .masthead h1 em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--terracotta);
+  }
+
+  .masthead .meta {
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--forest-light);
+  }
+  .masthead .meta .label {
+    display: block;
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--sage);
+  }
+  .masthead .meta .clock {
+    font-size: 14px;
+    color: var(--forest);
+    font-weight: 500;
+  }
+
+  /* ── Intro strip ────────────────────────────────────────── */
+  .intro {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    gap: var(--lg);
+    padding: var(--md) 0 var(--lg);
+    margin-bottom: var(--lg);
+    border-bottom: 1px solid var(--sage-light);
+  }
+  .intro p {
+    font-family: var(--serif);
+    font-size: clamp(1.15rem, 1.6vw, 1.3rem);
+    line-height: 1.4;
+    font-weight: 400;
+    color: var(--forest);
+  }
+  .intro p em { color: var(--terracotta); font-style: italic; }
+  .intro p.small {
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--forest-light);
+    font-weight: 400;
+  }
+
+  /* ── Agent cards ────────────────────────────────────────── */
+  section.agents {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: var(--md);
+    margin-bottom: var(--xl);
+  }
+
+  .agent {
+    background: var(--white);
+    border: 1px solid var(--sage-light);
+    border-radius: 6px;
+    padding: var(--md);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--md);
+    position: relative;
+    transition: transform 260ms cubic-bezier(.2,.7,.2,1),
+                box-shadow 260ms cubic-bezier(.2,.7,.2,1),
+                border-color 200ms ease;
+  }
+  .agent:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 32px -18px rgba(26, 34, 24, 0.35),
+                0 4px 10px -6px rgba(26, 34, 24, 0.08);
+    border-color: var(--sage);
+  }
+  .agent::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0;
+    width: 36px; height: 3px;
+    background: var(--terracotta);
+    border-radius: 6px 0 0 0;
+  }
+  .agent[data-kind="service"]::before { background: var(--sage); }
+
+  .agent .corner {
+    position: absolute;
+    top: var(--sm);
+    right: var(--sm);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sage);
+  }
+
+  .agent .status-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px 5px 8px;
+    background: var(--sage-light);
+    border-radius: 999px;
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--forest-light);
+    margin-bottom: var(--sm);
+  }
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--sage);
+    box-shadow: 0 0 0 3px transparent;
+    transition: background 240ms ease, box-shadow 480ms ease;
+  }
+  .dot.idle { background: var(--success); }
+  .dot.running {
+    background: var(--terracotta);
+    box-shadow: 0 0 0 3px rgba(217, 93, 57, 0.2);
+    animation: pulse 1.35s ease-in-out infinite;
+  }
+  .dot.stopped, .dot.failed { background: var(--error); }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(217, 93, 57, 0.2); }
+    50%      { box-shadow: 0 0 0 7px rgba(217, 93, 57, 0.08); }
+  }
+
+  .agent h2 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(1.75rem, 2.6vw, 2.1rem);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    color: var(--forest);
+    margin-bottom: 6px;
+  }
+  .agent .tagline {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+  }
+  .agent p.description {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--forest-light);
+    font-weight: 400;
+  }
+
+  .agent .kv {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    column-gap: var(--sm);
+    row-gap: 4px;
+    margin-top: var(--sm);
+    padding-top: var(--sm);
+    border-top: 1px solid var(--sage-light);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .kv dt {
+    color: var(--sage);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 10.5px;
+    font-family: var(--sans);
+    font-weight: 600;
+  }
+  .kv dd { color: var(--forest); }
+  .kv dd.muted { color: var(--forest-light); }
+
+  .agent .actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--sm);
+    padding-top: var(--sm);
+    border-top: 1px solid var(--sage-light);
+  }
+
+  button.run-btn, a.link-btn {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--white);
+    background: var(--terracotta);
+    border: none;
+    border-radius: 4px;
+    padding: 11px 20px;
+    cursor: pointer;
+    transition: background 180ms ease, transform 180ms ease, box-shadow 200ms ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  button.run-btn:hover, a.link-btn:hover {
+    background: var(--terracotta-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px -6px rgba(217, 93, 57, 0.55);
+  }
+  button.run-btn:disabled {
+    background: var(--sage-light);
+    color: var(--sage);
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+  button.run-btn.running {
+    background: var(--forest-light);
+    color: var(--white);
+  }
+  a.link-btn {
+    background: transparent;
+    color: var(--forest);
+    border: 1.5px solid var(--forest);
+  }
+  a.link-btn:hover {
+    background: var(--forest);
+    color: var(--bone);
+    box-shadow: 0 6px 14px -6px rgba(26, 34, 24, 0.45);
+  }
+
+  .agent .last-run {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--forest-light);
+    text-align: right;
+  }
+  .agent .last-run .code { color: var(--forest); font-weight: 500; }
+  .agent .last-run.ok .code { color: var(--success); }
+  .agent .last-run.fail .code { color: var(--error); }
+
+  /* ── Dispatch log ──────────────────────────────────────── */
+  section.log {
+    background: var(--forest);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 20px 48px -28px rgba(26, 34, 24, 0.55),
+                0 2px 6px -4px rgba(26, 34, 24, 0.08);
+  }
+
+  .log-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--sm);
+    padding: var(--sm) var(--md);
+    background: var(--forest-light);
+  }
+  .log-header h3 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 1.35rem;
+    font-style: italic;
+    color: var(--bone);
+    letter-spacing: -0.005em;
+  }
+
+  .log-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .log-tabs button {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: transparent;
+    border: 1px solid rgba(244, 241, 234, 0.25);
+    color: var(--bone);
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 160ms ease;
+  }
+  .log-tabs button:hover {
+    border-color: var(--bone);
+    background: rgba(244, 241, 234, 0.08);
+  }
+  .log-tabs button.active {
+    background: var(--terracotta);
+    border-color: var(--terracotta);
+    color: var(--white);
+  }
+
+  .log-meta {
+    padding: var(--sm) var(--md);
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--sage);
+    display: flex;
+    gap: var(--md);
+    flex-wrap: wrap;
+    border-bottom: 1px solid rgba(168, 181, 160, 0.15);
+  }
+  .log-meta .label {
+    color: var(--sage);
+    font-family: var(--sans);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 10.5px;
+    margin-right: 8px;
+  }
+  .log-meta span:not(.label) { color: var(--bone); }
+
+  .log-viewer {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.6;
+    padding: var(--md);
+    color: var(--bone);
+    max-height: 520px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .log-line {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: var(--sm);
+  }
+  .log-line .ts { color: var(--sage); }
+  .log-line .msg { color: var(--bone); }
+  .log-line.stderr .msg { color: #e99082; }
+  .log-empty {
+    color: var(--sage);
+    font-style: italic;
+    padding: 4px 0;
+  }
+
+  /* ── Footer ────────────────────────────────────────────── */
+  footer {
+    margin-top: var(--lg);
+    padding-top: var(--md);
+    border-top: 1px solid var(--sage-light);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--sm);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--forest-light);
+  }
+  footer a { color: var(--terracotta); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* Scrollbars on log viewer only */
+  .log-viewer::-webkit-scrollbar { width: 8px; }
+  .log-viewer::-webkit-scrollbar-track { background: transparent; }
+  .log-viewer::-webkit-scrollbar-thumb {
+    background: rgba(168, 181, 160, 0.3);
+    border-radius: 4px;
+  }
+  .log-viewer::-webkit-scrollbar-thumb:hover { background: rgba(168, 181, 160, 0.5); }
+
+  @media (max-width: 780px) {
+    .wrap { padding: var(--md); }
+    .intro { grid-template-columns: 1fr; gap: var(--md); padding: var(--md) 0; }
+    header.masthead { grid-template-columns: 1fr; gap: var(--sm); }
+    .masthead .meta { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="masthead">
+  <div>
+    <div class="eyebrow">
+      <span class="logo">Coronation Gardens</span>
+      <span class="dot-sep"></span>
+      <span>Agent Stack</span>
+      <span class="dot-sep"></span>
+      <span id="edition">Dispatch Console · Local</span>
+    </div>
+    <h1>The <em>Operations</em> Desk.</h1>
+  </div>
+  <div class="meta">
+    <span class="label">Coordinated Time</span>
+    <div class="clock" id="clock">—</div>
+    <span class="label" style="margin-top:10px">Dispatch Console</span>
+    <div>v0.1.0</div>
+  </div>
+</header>
+
+<section class="intro">
+  <p>
+    A single pane for Coronation Gardens' ambient agents &mdash;
+    <em>triage, escalation, and orchestration</em>, always waiting for a cue.
+  </p>
+  <p class="small">
+    Each card below reflects the live container state reported by the local Docker daemon.
+    Press <strong>Run</strong> to dispatch a one-shot workflow; output streams into the log
+    panel in the order the agent emits it.
+  </p>
+  <p class="small" id="summary-strip">— agents standing by —</p>
+</section>
+
+<section class="agents" id="agents-grid"></section>
+
+<section class="log">
+  <div class="log-header">
+    <h3>Dispatch log</h3>
+    <div class="log-tabs" id="log-tabs"></div>
+  </div>
+  <div class="log-meta" id="log-meta">
+    <div><span class="label">State</span><span id="log-state">idle</span></div>
+    <div><span class="label">Started</span><span id="log-started">—</span></div>
+    <div><span class="label">Finished</span><span id="log-finished">—</span></div>
+    <div><span class="label">Exit</span><span id="log-exit">—</span></div>
+    <div><span class="label">Run</span><span id="log-runid">—</span></div>
+  </div>
+  <pre class="log-viewer" id="log-viewer"><div class="log-empty">No dispatch yet. Trigger an agent above to see its output stream here.</div></pre>
+</section>
+
+<footer>
+  <span>Coronation Gardens Residents' Society · <a href="https://cgrs.co.nz" target="_blank" rel="noopener">cgrs.co.nz</a></span>
+  <span>FastAPI · Docker · Fraunces / Manrope</span>
+</footer>
+
+</div>
+
+<script>
+  const clockEl = document.getElementById('clock');
+  const grid = document.getElementById('agents-grid');
+  const tabsEl = document.getElementById('log-tabs');
+  const viewer = document.getElementById('log-viewer');
+  const summary = document.getElementById('summary-strip');
+  const metaState = document.getElementById('log-state');
+  const metaStarted = document.getElementById('log-started');
+  const metaFinished = document.getElementById('log-finished');
+  const metaExit = document.getElementById('log-exit');
+  const metaRunId = document.getElementById('log-runid');
+
+  let selectedAgent = null;
+  let agentsCache = [];
+
+  function tickClock() {
+    const d = new Date();
+    const pad = (n) => n.toString().padStart(2, '0');
+    clockEl.textContent = `${d.getUTCFullYear()}.${pad(d.getUTCMonth()+1)}.${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())} UTC`;
+  }
+  setInterval(tickClock, 1000); tickClock();
+
+  function fmtTime(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    const pad = (n) => n.toString().padStart(2, '0');
+    return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+  }
+
+  function fmtDuration(startIso, endIso) {
+    if (!startIso) return '—';
+    const start = new Date(startIso);
+    const end = endIso ? new Date(endIso) : new Date();
+    const ms = end - start;
+    if (ms < 1000) return `${ms}ms`;
+    return `${(ms / 1000).toFixed(1)}s`;
+  }
+
+  function agentStateClass(agent) {
+    const cs = agent.container_state?.status;
+    if (agent.latest_run?.status === 'running') return 'running';
+    if (cs === 'running') return 'idle';
+    if (cs === 'absent' || cs === 'exited' || cs === 'stopped') return 'stopped';
+    return 'idle';
+  }
+
+  function agentStateLabel(agent) {
+    if (agent.latest_run?.status === 'running') return 'Running · dispatching';
+    const cs = agent.container_state?.status;
+    if (cs === 'running') return 'Container up · idle';
+    if (cs === 'absent') return 'Container missing';
+    if (cs === 'exited') return 'Container exited';
+    if (!cs || cs === 'unknown') return 'State unknown';
+    return `Container ${cs}`;
+  }
+
+  function renderAgents(agents) {
+    agentsCache = agents;
+    grid.innerHTML = '';
+    let upCount = 0, runningCount = 0;
+    for (const agent of agents) {
+      if (agent.container_state?.status === 'running') upCount++;
+      if (agent.latest_run?.status === 'running') runningCount++;
+
+      const article = document.createElement('article');
+      article.className = 'agent';
+      article.dataset.name = agent.name;
+      article.dataset.kind = agent.kind;
+
+      const kind = agent.kind === 'ambient' ? 'Ambient' : 'Service';
+      const state = agentStateClass(agent);
+      const lastRun = agent.latest_run;
+      const runnable = agent.runnable;
+
+      let actionHTML = '';
+      if (runnable) {
+        const running = lastRun?.status === 'running';
+        actionHTML = `<button class="run-btn ${running ? 'running' : ''}" data-action="run" data-name="${agent.name}" ${running ? 'disabled' : ''}>${running ? 'Running…' : 'Run workflow →'}</button>`;
+      } else if (agent.external_url) {
+        actionHTML = `<a class="link-btn" href="${agent.external_url}" target="_blank" rel="noopener">Open ↗</a>`;
+      } else {
+        actionHTML = `<span style="font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--sage)">read-only</span>`;
+      }
+
+      let lastRunHTML = '';
+      if (lastRun) {
+        const cls = lastRun.status === 'success' ? 'ok' : (lastRun.status === 'failed' ? 'fail' : '');
+        const dur = fmtDuration(lastRun.started_at, lastRun.finished_at);
+        const exitLabel = lastRun.exit_code === null || lastRun.exit_code === undefined
+          ? (lastRun.status === 'running' ? 'streaming' : '—')
+          : `exit ${lastRun.exit_code}`;
+        lastRunHTML = `<div class="last-run ${cls}">last · ${dur} · <span class="code">${exitLabel}</span></div>`;
+      } else {
+        lastRunHTML = `<div class="last-run">no dispatches yet</div>`;
+      }
+
+      article.innerHTML = `
+        <div class="corner">${kind} · ${String(agents.indexOf(agent) + 1).padStart(2, '0')}</div>
+        <div class="headline">
+          <div class="status-row">
+            <span class="dot ${state}"></span>
+            <span>${agentStateLabel(agent)}</span>
+          </div>
+          <h2>${agent.display_name}</h2>
+          <div class="tagline">${agent.tagline}</div>
+        </div>
+        <div>
+          <p class="description">${agent.description}</p>
+          <dl class="kv">
+            <dt>Container</dt><dd>${agent.container}</dd>
+            <dt>Kind</dt><dd class="muted">${agent.kind}</dd>
+            <dt>Started</dt><dd class="muted">${agent.container_state?.started_at ? fmtTime(agent.container_state.started_at) + ' UTC' : '—'}</dd>
+          </dl>
+        </div>
+        <div class="actions">
+          ${actionHTML}
+          ${lastRunHTML}
+        </div>
+      `;
+
+      grid.appendChild(article);
+    }
+
+    summary.textContent = `${upCount} of ${agents.length} containers up · ${runningCount} active dispatch${runningCount === 1 ? '' : 'es'} · polling every 2s`;
+
+    renderTabs();
+  }
+
+  function renderTabs() {
+    tabsEl.innerHTML = '';
+    const runnable = agentsCache.filter(a => a.latest_run);
+    if (runnable.length === 0) return;
+    for (const a of runnable) {
+      const btn = document.createElement('button');
+      btn.textContent = a.display_name;
+      btn.dataset.name = a.name;
+      if (selectedAgent === a.name) btn.classList.add('active');
+      btn.onclick = () => {
+        selectedAgent = a.name;
+        renderLog();
+        renderTabs();
+      };
+      tabsEl.appendChild(btn);
+    }
+    if (!selectedAgent && runnable.length) {
+      selectedAgent = runnable[runnable.length - 1].name;
+      renderTabs();
+      renderLog();
+    }
+  }
+
+  function renderLog() {
+    const agent = agentsCache.find(a => a.name === selectedAgent);
+    const run = agent?.latest_run;
+    if (!run) {
+      viewer.innerHTML = `<div class="log-empty">No dispatch yet. Trigger an agent above to see its output stream here.</div>`;
+      metaState.textContent = 'idle';
+      metaStarted.textContent = '—';
+      metaFinished.textContent = '—';
+      metaExit.textContent = '—';
+      metaRunId.textContent = '—';
+      return;
+    }
+    metaState.textContent = run.status;
+    metaStarted.textContent = fmtTime(run.started_at);
+    metaFinished.textContent = run.finished_at ? fmtTime(run.finished_at) : '—';
+    metaExit.textContent = run.exit_code === null || run.exit_code === undefined ? '—' : String(run.exit_code);
+    metaRunId.textContent = run.run_id;
+
+    if (!run.lines || run.lines.length === 0) {
+      viewer.innerHTML = `<div class="log-empty">Dispatching… awaiting first line of output.</div>`;
+      return;
+    }
+
+    const wasAtBottom = viewer.scrollTop + viewer.clientHeight >= viewer.scrollHeight - 20;
+
+    viewer.innerHTML = run.lines.map(l => {
+      const cls = l.stream === 'stderr' ? 'stderr' : '';
+      return `<div class="log-line ${cls}"><span class="ts">${fmtTime(l.ts)}</span><span class="msg">${escapeHtml(l.text)}</span></div>`;
+    }).join('');
+
+    if (wasAtBottom) viewer.scrollTop = viewer.scrollHeight;
+  }
+
+  function escapeHtml(s) {
+    return s
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  async function refresh() {
+    try {
+      const resp = await fetch('/api/agents');
+      const data = await resp.json();
+      renderAgents(data.agents);
+      renderLog();
+    } catch (err) {
+      console.error('refresh failed', err);
+    }
+  }
+
+  grid.addEventListener('click', async (ev) => {
+    const btn = ev.target.closest('button[data-action="run"]');
+    if (!btn) return;
+    const name = btn.dataset.name;
+    btn.disabled = true;
+    btn.textContent = 'Dispatching…';
+    try {
+      const resp = await fetch(`/api/agents/${name}/run`, { method: 'POST' });
+      if (!resp.ok) {
+        const t = await resp.text();
+        console.error('run failed', t);
+      } else {
+        selectedAgent = name;
+      }
+    } catch (err) {
+      console.error(err);
+    }
+    refresh();
+  });
+
+  refresh();
+  setInterval(refresh, 2000);
+</script>
+</body>
+</html>
